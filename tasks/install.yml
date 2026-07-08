@@ -275,8 +275,20 @@
 # javascript heap out of memory error continually occurs increase the minimum
 # memory requirement for the role.
 #
+# New versions of next.js (pnpm build ➔ npx next build) force enable turbopack
+# which aggressively spawns parallel threads and results in ulimit crashes.
+# Set packages.json to force serial builds as it does not honor environment
+# variables.
+#
 # Reference:
 # * https://docs.seerr.dev/getting-started/buildfromsource
+
+- name: 'Install | patch | disable turbopack'
+  ansible.builtin.lineinfile:
+    path: '{{ seerr__cfg._package_json }}'
+    regexp: '^\s*"build:next": "next build",'
+    line: '    "build:next": "next build --webpack",'
+    state: present
 
 - name: 'Install | build | 🗘 Seerr (~2 minutes) 🗘'
   ansible.builtin.debug:
